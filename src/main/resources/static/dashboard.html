@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能平台 - 控制台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航 */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0 30px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .navbar-brand h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .navbar-brand span {
+            font-size: 28px;
+        }
+        
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .btn-logout {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        
+        /* 主容器 */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+        }
+        
+        /* 欢迎区域 */
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 40px;
+            color: white;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .welcome-section h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-section p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* 功能卡片网格 */
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--card-color) 0%, var(--card-color-light) 100%);
+        }
+        
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+        }
+        
+        .card h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .card p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--card-bg);
+            color: var(--card-color);
+        }
+        
+        .card-arrow {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f5f7fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .card:hover .card-arrow {
+            background: var(--card-color);
+            color: white;
+        }
+        
+        /* 卡片颜色主题 */
+        .card-chat {
+            --card-color: #667eea;
+            --card-color-light: #764ba2;
+            --card-bg: rgba(102, 126, 234, 0.1);
+        }
+        
+        .card-multimodal {
+            --card-color: #f093fb;
+            --card-color-light: #f5576c;
+            --card-bg: rgba(240, 147, 251, 0.1);
+        }
+        
+        .card-asr {
+            --card-color: #4facfe;
+            --card-color-light: #00f2fe;
+            --card-bg: rgba(79, 172, 254, 0.1);
+        }
+        
+        .card-knowledge {
+            --card-color: #43e97b;
+            --card-color-light: #38f9d7;
+            --card-bg: rgba(67, 233, 123, 0.1);
+        }
+        
+        /* 快捷链接 */
+        .quick-links {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .quick-links h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .links-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .link-item {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .link-item:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* 统计信息 */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-item {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 20px;
+            }
+            
+            .navbar-brand h1 {
+                font-size: 18px;
+            }
+            
+            .main-container {
+                padding: 20px;
+            }
+            
+            .welcome-section {
+                padding: 25px;
+            }
+            
+            .welcome-section h2 {
+                font-size: 24px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>🤖</span>
+            <h1>AI 智能平台</h1>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <span id="username">用户</span>
+            </div>
+            <button class="btn-logout" onclick="logout()">退出登录</button>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 欢迎区域 -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <h2>👋 欢迎回来，<span id="welcomeUsername">用户</span>！</h2>
+                <p>探索 AI 的无限可能，让智能助手为您的工作和生活赋能</p>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value">4</div>
+                <div class="stat-label">AI 功能模块</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">8+</div>
+                <div class="stat-label">大模型支持</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">∞</div>
+                <div class="stat-label">免费使用</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">全天候服务</div>
+            </div>
+        </div>
+
+        <!-- 核心功能 -->
+        <h2 class="section-title">核心功能</h2>
+        <div class="cards-grid">
+            <!-- AI 对话 -->
+            <div class="card card-chat" onclick="navigateTo('index.html')">
+                <div class="card-icon">💬</div>
+                <h3>AI 智能对话</h3>
+                <p>基于通义千问的流式对话系统，支持智能问答、文本生成、代码编写等多种场景</p>
+                <div class="card-footer">
+                    <span class="card-tag">流式响应</span>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+
+            <!-- 多模态模型 -->
+            <div class="card card-multimodal" onclick="navigateTo('multimodal.html')">
+                <div class="card-icon">🚀</div>
+                <h3>多模态模型</h3>
+                <p>集成 Omni、TTS、图像生成、Embedding、DeepSeek 等 4-8 类型模型</p>
+                <div class="card-footer">
+                    <span class="card-tag">8+ 模型</span>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+
+            <!-- 语音识别 -->
+            <div class="card card-asr" onclick="navigateTo('asr.html')">
+                <div class="card-icon">🎤</div>
+                <h3>实时语音识别</h3>
+                <p>基于 Paraformer 的实时语音转文字，支持 paraformer-v1/v2 模型</p>
+                <div class="card-footer">
+                    <span class="card-tag">实时转录</span>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+
+            <!-- 知识库 -->
+            <div class="card card-knowledge" onclick="navigateTo('knowledge-base.html')">
+                <div class="card-icon">📚</div>
+                <h3>知识库管理</h3>
+                <p>上传文档构建私有知识库，支持向量检索和智能问答</p>
+                <div class="card-footer">
+                    <span class="card-tag">向量检索</span>
+                    <div class="card-arrow">→</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷链接 -->
+        <div class="quick-links">
+            <h3>⚡ 快捷访问</h3>
+            <div class="links-list">
+                <a href="index.html" class="link-item">💬 开始对话</a>
+                <a href="multimodal.html" class="link-item">🚀 多模态模型</a>
+                <a href="asr.html" class="link-item">🎤 语音识别</a>
+                <a href="knowledge-base.html" class="link-item">📚 知识库</a>
+                <a href="https://bailian.console.aliyun.com/" target="_blank" class="link-item">🔗 阿里百炼控制台</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // 初始化认证（自动检查 token 是否过期）
+        if (!AuthUtils.initAuth()) {
+            // initAuth 会在过期时自动跳转，这里不需要额外处理
+        }
+
+        // 显示用户名
+        const username = AuthUtils.getCurrentUser();
+        if (username) {
+            document.getElementById('username').textContent = username;
+            document.getElementById('welcomeUsername').textContent = username;
+        }
+
+        // 页面跳转
+        function navigateTo(url) {
+            window.location.href = url;
+        }
+
+        // 退出登录
+        function logout() {
+            AuthUtils.logout();
+        }
+    </script>
+</body>
+</html>

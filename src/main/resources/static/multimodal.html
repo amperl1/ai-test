@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多模态 AI 模型调用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        .nav-links {
+            margin-top: 20px;
+        }
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 500;
+        }
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .model-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        .model-card:hover {
+            transform: translateY(-5px);
+        }
+        .model-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .model-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        .icon-omni { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .icon-tts { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .icon-image { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .icon-embedding { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .icon-deepseek { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .model-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        .model-desc {
+            font-size: 13px;
+            color: #888;
+            margin-top: 3px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            border-color: #667eea;
+        }
+        .input-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+        .btn-omni { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .btn-tts { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .btn-image { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .btn-embedding { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .btn-deepseek { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result-area {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .result-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .result-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .result-content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .audio-player {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .compare-result {
+            display: grid;
+            gap: 15px;
+        }
+        .compare-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .compare-item h4 {
+            font-size: 14px;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .compare-item p {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 多模态 AI 模型调用平台</h1>
+            <p>基于阿里百炼的 4-8 类型模型免费试用</p>
+            <div class="nav-links">
+                <a href="dashboard.html">🏠 控制台</a>
+                <span style="color: #ccc;">|</span>
+                <a href="index.html">💬 对话</a>
+                <span style="color: #ccc;">|</span>
+                <a href="asr.html">🎤 语音识别</a>
+                <span style="color: #ccc;">|</span>
+                <a href="knowledge-base.html">📚 知识库</a>
+                <span style="color: #ccc;">|</span>
+                <a href="#" onclick="logout()">👤 <span id="username"></span> (退出)</a>
+            </div>
+        </div>
+
+        <div class="models-grid">
+            <!-- 4. 全模态/实时模型 -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div class="model-icon icon-omni">🌐</div>
+                    <div>
+                        <div class="model-title">通义千问-Omni-Turbo</div>
+                        <div class="model-desc">全模态模型，支持文本/图像/音频</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>输入消息</label>
+                    <textarea id="omniInput" placeholder="请输入您的问题，支持多模态输入...">请描述一下人工智能的未来发展</textarea>
+                </div>
+                <button class="btn btn-omni" onclick="callOmni()">调用 Omni 模型</button>
+                <div class="result-area" id="omniResult" style="display:none;">
+                    <div class="result-label">模型回复：</div>
+                    <div class="result-content" id="omniContent"></div>
+                </div>
+            </div>
+
+            <!-- 5. 语音模型 -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div class="model-icon icon-tts">🎙️</div>
+                    <div>
+                        <div class="model-title">通义千问-TTS</div>
+                        <div class="model-desc">语音合成，文本转语音</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>合成文本</label>
+                    <textarea id="ttsInput" placeholder="请输入要合成语音的文本...">你好，这是阿里百炼语音合成测试</textarea>
+                </div>
+                <div class="input-group">
+                    <label>音色选择</label>
+                    <select id="ttsVoice">
+                        <option value="alloy">Alloy (默认)</option>
+                        <option value="echo">Echo</option>
+                        <option value="fable">Fable</option>
+                        <option value="onyx">Onyx</option>
+                        <option value="nova">Nova</option>
+                        <option value="shimmer">Shimmer</option>
+                    </select>
+                </div>
+                <button class="btn btn-tts" onclick="callTTS()">合成语音</button>
+                <div class="result-area" id="ttsResult" style="display:none;">
+                    <div class="result-label">语音结果：</div>
+                    <div class="result-content" id="ttsContent"></div>
+                </div>
+            </div>
+
+            <!-- 6. 图像生成 -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div class="model-icon icon-image">🎨</div>
+                    <div>
+                        <div class="model-title">通义千问-Image</div>
+                        <div class="model-desc">AI 图像生成</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>图像描述</label>
+                    <textarea id="imageInput" placeholder="请描述您想生成的图像...">一只可爱的橘猫在草地上玩耍，阳光明媚</textarea>
+                </div>
+                <div class="input-group">
+                    <label>图像尺寸</label>
+                    <select id="imageSize">
+                        <option value="1024x1024">1024x1024 (方形)</option>
+                        <option value="1024x1792">1024x1792 (竖版)</option>
+                        <option value="1792x1024">1792x1024 (横版)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>生成数量</label>
+                    <select id="imageCount">
+                        <option value="1">1 张</option>
+                        <option value="2">2 张</option>
+                        <option value="3">3 张</option>
+                        <option value="4">4 张</option>
+                    </select>
+                </div>
+                <button class="btn btn-image" onclick="callImageGen()">生成图像</button>
+                <div class="result-area" id="imageResult" style="display:none;">
+                    <div class="result-label">生成结果：</div>
+                    <div class="result-content" id="imageContent"></div>
+                </div>
+            </div>
+
+            <!-- 7. 向量模型 -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div class="model-icon icon-embedding">📊</div>
+                    <div>
+                        <div class="model-title">通用文本向量-v3</div>
+                        <div class="model-desc">文本嵌入，用于语义搜索</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>输入文本（单条）</label>
+                    <input type="text" id="embeddingInput" placeholder="输入文本获取向量表示..." value="人工智能技术的发展">
+                </div>
+                <button class="btn btn-embedding" onclick="callEmbedding()">获取向量</button>
+                <div class="result-area" id="embeddingResult" style="display:none;">
+                    <div class="result-label">向量结果：</div>
+                    <div class="result-content" id="embeddingContent"></div>
+                </div>
+            </div>
+
+            <!-- 8. 第三方模型 - DeepSeek -->
+            <div class="model-card">
+                <div class="model-header">
+                    <div class="model-icon icon-deepseek">🧠</div>
+                    <div>
+                        <div class="model-title">DeepSeek 模型</div>
+                        <div class="model-desc">V3通用模型 / R1推理模型</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>选择模型</label>
+                    <select id="deepseekModel">
+                        <option value="v3">DeepSeek-V3 (通用)</option>
+                        <option value="r1">DeepSeek-R1 (推理)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>输入消息</label>
+                    <textarea id="deepseekInput" placeholder="请输入您的问题...">解这道数学题：一个水池有两个进水管，甲管单独注满需要6小时，乙管单独注满需要4小时，两管同时打开需要多少小时注满？</textarea>
+                </div>
+                <button class="btn btn-deepseek" onclick="callDeepSeek()">调用 DeepSeek</button>
+                <div class="result-area" id="deepseekResult" style="display:none;">
+                    <div class="result-label">模型回复：</div>
+                    <div class="result-content" id="deepseekContent"></div>
+                </div>
+            </div>
+
+            <!-- 模型对比 -->
+            <div class="model-card" style="grid-column: 1 / -1;">
+                <div class="model-header">
+                    <div class="model-icon icon-omni">⚖️</div>
+                    <div>
+                        <div class="model-title">模型对比测试</div>
+                        <div class="model-desc">同时调用多个模型进行对比</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>测试问题</label>
+                    <textarea id="compareInput" placeholder="输入一个问题，同时测试多个模型...">请用一句话解释什么是机器学习</textarea>
+                </div>
+                <button class="btn btn-omni" onclick="callCompare()">开始对比</button>
+                <div class="result-area" id="compareResult" style="display:none;">
+                    <div class="result-label">对比结果：</div>
+                    <div class="result-content">
+                        <div class="compare-result" id="compareContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        const API_BASE = '/ai/multimodal';
+
+        // 页面加载时初始化认证
+        if (!AuthUtils.initAuth()) {
+            throw new Error('未登录');
+        }
+        
+        // 显示用户名
+        document.getElementById('username').textContent = AuthUtils.getCurrentUser();
+
+        // 退出登录
+        function logout() {
+            AuthUtils.logout();
+        }
+
+        // 显示加载状态
+        function showLoading(button, resultId) {
+            button.disabled = true;
+            button.dataset.originalText = button.textContent;
+            button.innerHTML = '<span class="loading"></span> 处理中...';
+            document.getElementById(resultId).style.display = 'none';
+        }
+
+        // 隐藏加载状态
+        function hideLoading(button, resultId) {
+            button.disabled = false;
+            button.textContent = button.dataset.originalText;
+            document.getElementById(resultId).style.display = 'block';
+        }
+
+        // 显示错误
+        function showError(contentId, message) {
+            document.getElementById(contentId).innerHTML = 
+                `<span style="color: #e74c3c;">❌ ${message}</span>`;
+        }
+
+        // 4. 调用 Omni 模型
+        async function callOmni() {
+            const btn = event.target;
+            const input = document.getElementById('omniInput').value.trim();
+            
+            if (!input) {
+                alert('请输入消息');
+                return;
+            }
+
+            showLoading(btn, 'omniResult');
+
+            try {
+                const response = await fetch(`${API_BASE}/omni/chat`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ message: input })
+                });
+
+                if (!response.ok) throw new Error('请求失败');
+                
+                const text = await response.text();
+                document.getElementById('omniContent').textContent = text;
+            } catch (error) {
+                showError('omniContent', error.message);
+            } finally {
+                hideLoading(btn, 'omniResult');
+            }
+        }
+
+        // 5. 调用 TTS
+        async function callTTS() {
+            const btn = event.target;
+            const text = document.getElementById('ttsInput').value.trim();
+            const voice = document.getElementById('ttsVoice').value;
+            
+            if (!text) {
+                alert('请输入合成文本');
+                return;
+            }
+
+            showLoading(btn, 'ttsResult');
+
+            try {
+                const response = await fetch(`${API_BASE}/tts`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ text, voice })
+                });
+
+                if (!response.ok) throw new Error('请求失败');
+                
+                const result = await response.json();
+                
+                if (result.success === 'true' && result.audioBase64) {
+                    const audioHtml = `
+                        <p style="margin-bottom: 10px;">✅ ${result.message}</p>
+                        <audio class="audio-player" controls>
+                            <source src="data:audio/mp3;base64,${result.audioBase64}" type="audio/mp3">
+                            您的浏览器不支持音频播放
+                        </audio>
+                    `;
+                    document.getElementById('ttsContent').innerHTML = audioHtml;
+                } else {
+                    showError('ttsContent', result.message || '语音合成失败');
+                }
+            } catch (error) {
+                showError('ttsContent', error.message);
+            } finally {
+                hideLoading(btn, 'ttsResult');
+            }
+        }
+
+        // 获取请求头（带 Token）
+        function getAuthHeaders() {
+            // 请求前检查 token，过期则跳转
+            if (!AuthUtils.checkAuth()) {
+                throw new Error('认证已过期');
+            }
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + AuthUtils.getToken()
+            };
+        }
+        
+        // 包装请求函数，自动处理 token 刷新
+        async function authFetch(url, options = {}) {
+            const response = await AuthUtils.authFetch(url, options);
+            return response;
+        }
+
+        // 6. 调用图像生成
+        async function callImageGen() {
+            const btn = event.target;
+            const prompt = document.getElementById('imageInput').value.trim();
+            const size = document.getElementById('imageSize').value;
+            const n = parseInt(document.getElementById('imageCount').value) || 1;
+            
+            if (!prompt) {
+                alert('请输入图像描述');
+                return;
+            }
+
+            showLoading(btn, 'imageResult');
+
+            try {
+                const response = await fetch(`${API_BASE}/image/generate`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ prompt, size, n })
+                });
+
+                const result = await response.json();
+                console.log('图像生成结果:', result);
+                
+                if (result.success) {
+                    let imageUrls = [];
+                    
+                    // 优先使用后端提取的 imageUrls
+                    if (result.imageUrls && result.imageUrls.length > 0) {
+                        imageUrls = result.imageUrls;
+                    } 
+                    // 否则尝试从 data 字段解析 (SDK 返回格式)
+                    else if (result.data) {
+                        const data = result.data;
+                        // 解析 output.choices[0].message.content[].image
+                        if (data.output && data.output.choices && Array.isArray(data.output.choices)) {
+                            const firstChoice = data.output.choices[0];
+                            if (firstChoice.message && firstChoice.message.content && Array.isArray(firstChoice.message.content)) {
+                                firstChoice.message.content.forEach(item => {
+                                    if (item.image) {
+                                        imageUrls.push(item.image);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                    
+                    let imageHtml = `<p style="margin-bottom: 15px;">✅ ${result.message}</p>`;
+                    
+                    if (imageUrls.length > 0) {
+                        // 展示所有生成的图片
+                        imageUrls.forEach((url, idx) => {
+                            imageHtml += `
+                                <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                                    <p style="font-size: 13px; color: #667eea; margin-bottom: 10px; font-weight: 600;">
+                                        图片 ${idx + 1} / ${imageUrls.length}
+                                    </p>
+                                    <img src="${url}" alt="生成的图像 ${idx + 1}" 
+                                         style="max-width: 100%; border-radius: 8px; display: block; margin-bottom: 10px;"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                    <p style="display: none; color: #e74c3c; font-size: 12px;">图片加载失败，请尝试点击链接查看</p>
+                                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                        <a href="${url}" target="_blank" 
+                                           style="color: #667eea; font-size: 13px; text-decoration: none; padding: 6px 12px; background: #f0f4ff; border-radius: 6px;">
+                                            🔗 查看原图 ↗
+                                        </a>
+                                        <a href="${url}" download 
+                                           style="color: #27ae60; font-size: 13px; text-decoration: none; padding: 6px 12px; background: #e8f8f5; border-radius: 6px;">
+                                            💾 下载图片
+                                        </a>
+                                    </div>
+                                </div>`;
+                        });
+                    } else {
+                        imageHtml += `<p style="color: #e67e22; margin-bottom: 10px;">⚠️ 未能解析图像URL，返回原始数据：</p>`;
+                        imageHtml += `<pre style="background: #f8f9fa; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 12px; border: 1px solid #e0e0e0;">${JSON.stringify(result.data || result, null, 2)}</pre>`;
+                    }
+                    
+                    document.getElementById('imageContent').innerHTML = imageHtml;
+                } else {
+                    let errorMsg = result.message || '图像生成失败';
+                    if (result.response) {
+                        errorMsg += `<br><pre style="background: #fee; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 11px; overflow-x: auto;">${result.response}</pre>`;
+                    }
+                    document.getElementById('imageContent').innerHTML = `<span style="color: #e74c3c;">❌ ${errorMsg}</span>`;
+                    document.getElementById('imageResult').style.display = 'block';
+                }
+            } catch (error) {
+                showError('imageContent', error.message);
+            } finally {
+                hideLoading(btn, 'imageResult');
+            }
+        }
+
+        // 7. 调用向量嵌入
+        async function callEmbedding() {
+            const btn = event.target;
+            const input = document.getElementById('embeddingInput').value.trim();
+            
+            if (!input) {
+                alert('请输入文本');
+                return;
+            }
+
+            showLoading(btn, 'embeddingResult');
+
+            try {
+                const response = await fetch(`${API_BASE}/embedding`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ input })
+                });
+
+                if (!response.ok) throw new Error('请求失败');
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const vector = result.embedding;
+                    const preview = vector.slice(0, 10).map(v => v.toFixed(4)).join(', ');
+                    const html = `
+                        <p><strong>维度：</strong>${result.dimension}</p>
+                        <p><strong>向量前10维：</strong>[${preview}...]</p>
+                        <details style="margin-top: 10px;">
+                            <summary style="cursor: pointer; color: #667eea;">查看完整向量</summary>
+                            <pre style="background: #f0f0f0; padding: 10px; border-radius: 5px; margin-top: 10px; overflow-x: auto; font-size: 11px;">${JSON.stringify(vector, null, 2)}</pre>
+                        </details>
+                    `;
+                    document.getElementById('embeddingContent').innerHTML = html;
+                } else {
+                    showError('embeddingContent', result.message);
+                }
+            } catch (error) {
+                showError('embeddingContent', error.message);
+            } finally {
+                hideLoading(btn, 'embeddingResult');
+            }
+        }
+
+        // 8. 调用 DeepSeek
+        async function callDeepSeek() {
+            const btn = event.target;
+            const input = document.getElementById('deepseekInput').value.trim();
+            const model = document.getElementById('deepseekModel').value;
+            
+            if (!input) {
+                alert('请输入消息');
+                return;
+            }
+
+            showLoading(btn, 'deepseekResult');
+
+            try {
+                const endpoint = model === 'r1' ? '/deepseek/r1/chat' : '/deepseek/chat';
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ message: input })
+                });
+
+                if (!response.ok) throw new Error('请求失败');
+                
+                const text = await response.text();
+                document.getElementById('deepseekContent').textContent = text;
+            } catch (error) {
+                showError('deepseekContent', error.message);
+            } finally {
+                hideLoading(btn, 'deepseekResult');
+            }
+        }
+
+        // 模型对比
+        async function callCompare() {
+            const btn = event.target;
+            const input = document.getElementById('compareInput').value.trim();
+            
+            if (!input) {
+                alert('请输入测试问题');
+                return;
+            }
+
+            showLoading(btn, 'compareResult');
+            document.getElementById('compareContent').innerHTML = '<p style="text-align: center; color: #666;">正在并行调用多个模型...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/compare`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ message: input })
+                });
+
+                if (!response.ok) throw new Error('请求失败');
+                
+                const results = await response.json();
+                
+                let html = '';
+                const modelNames = {
+                    'qwen-omni-turbo': '通义千问-Omni-Turbo',
+                    'deepseek-v3': 'DeepSeek-V3',
+                    'deepseek-r1': 'DeepSeek-R1'
+                };
+                
+                for (const [key, value] of Object.entries(results)) {
+                    const name = modelNames[key] || key;
+                    const isError = value.startsWith('调用失败');
+                    html += `
+                        <div class="compare-item" style="border-left-color: ${isError ? '#e74c3c' : '#667eea'}">
+                            <h4>${name} ${isError ? '❌' : '✅'}</h4>
+                            <p style="color: ${isError ? '#e74c3c' : '#555'}">${value}</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('compareContent').innerHTML = html;
+            } catch (error) {
+                document.getElementById('compareContent').innerHTML = 
+                    `<span style="color: #e74c3c;">❌ ${error.message}</span>`;
+            } finally {
+                hideLoading(btn, 'compareResult');
+            }
+        }
+    </script>
+</body>
+</html>
