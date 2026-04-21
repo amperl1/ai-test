@@ -3,6 +3,8 @@ package org.example.facotry;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.ollama.OllamaChatModel;
+import dev.langchain4j.model.ollama.OllamaStreamingChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
 import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
@@ -18,28 +20,25 @@ public class AiFactory {
 
     @Bean("qwenChatModel")
     public ChatModel getInstance() {
-        return OpenAiChatModel.builder()
-                .baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
-                .apiKey(qwenApiKey)
-                .modelName("qwen3.5-397b-a17b")
+        return OllamaChatModel.builder()
+                .baseUrl("http://localhost:11434")
+                .modelName("qwen3-vl:4b")
                 .build();
     }
 
     @Bean("qwenPlusChatModel")
     public ChatModel qwenChatModel() {
-        return OpenAiChatModel.builder()
-                .apiKey(qwenApiKey)
-                .baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
-                .modelName("qwen3.6-plus")
+        return OllamaChatModel.builder()
+                .baseUrl("http://localhost:11434")
+                .modelName("qwen3-vl:4b")
                 .build();
     }
 
     @Bean("qwenStreamingChatModel")
     public StreamingChatModel qwenStreamingChatModel() {
-        return OpenAiStreamingChatModel.builder()
-                .baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
-                .apiKey(qwenApiKey)
-                .modelName("qwen3.6-flash")
+        return OllamaStreamingChatModel.builder()
+                .baseUrl("http://localhost:11434")
+                .modelName("qwen3-vl:4b")
                 .build();
     }
 

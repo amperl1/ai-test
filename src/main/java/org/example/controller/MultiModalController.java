@@ -258,43 +258,43 @@ public class MultiModalController {
     // ==================== 7. 向量模型接口 ====================
 
     /**
-     * 单条文本嵌入 - 通用文本向量-v3
+     * 单条文本嵌入 - 使用本地 Ollama qwen3-embedding:0.6b 模型
      */
     @PostMapping("/embedding")
     public Map<String, Object> embedding(@org.springframework.web.bind.annotation.RequestBody EmbeddingRequest request) {
         Map<String, Object> result = new HashMap<>();
-//
-//        try {
-//            String input = request.getInput();
-//            if (input == null || input.isEmpty()) {
-//                if (request.getInputs() != null && !request.getInputs().isEmpty()) {
-//                    input = request.getInputs().get(0);
-//                }
-//            }
-//
-//            if (input == null || input.isEmpty()) {
-//                result.put("success", false);
-//                result.put("message", "输入文本不能为空");
-//                return result;
-//            }
-//
-//            List<Float> vector = dashScopeEmbeddingService.embed(input);
-//
-//            result.put("success", true);
-//            result.put("embedding", vector);
-//            result.put("dimension", vector.size());
-//            result.put("message", "嵌入成功");
-//
-//        } catch (Exception e) {
-//            result.put("success", false);
-//            result.put("message", "嵌入失败: " + e.getMessage());
-//        }
-        result.put("message", "无免费纯文本向量模型-待本地集成ollama");
+
+        try {
+            String input = request.getInput();
+            if (input == null || input.isEmpty()) {
+                if (request.getInputs() != null && !request.getInputs().isEmpty()) {
+                    input = request.getInputs().get(0);
+                }
+            }
+
+            if (input == null || input.isEmpty()) {
+                result.put("success", false);
+                result.put("message", "输入文本不能为空");
+                return result;
+            }
+
+            List<Float> vector = dashScopeEmbeddingService.embed(input);
+
+            result.put("success", true);
+            result.put("embedding", vector);
+            result.put("dimension", vector.size());
+            result.put("message", "嵌入成功");
+            result.put("model", "qwen3-embedding:0.6b (local)");
+
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("message", "嵌入失败: " + e.getMessage());
+        }
         return result;
     }
 
     /**
-     * 批量文本嵌入 - 通用文本向量-v3
+     * 批量文本嵌入 - 使用本地 Ollama qwen3-embedding:0.6b 模型
      */
     @PostMapping("/embedding/batch")
     public Map<String, Object> embeddingBatch(@org.springframework.web.bind.annotation.RequestBody EmbeddingRequest request) {
@@ -314,6 +314,7 @@ public class MultiModalController {
             result.put("embeddings", embeddingsList);
             result.put("count", embeddingsList.size());
             result.put("message", "批量嵌入成功");
+            result.put("model", "qwen3-embedding:0.6b (local)");
             
         } catch (Exception e) {
             result.put("success", false);
